@@ -10,7 +10,7 @@ services:
     ports:
       - "5432:5432"
     networks:
-      - family_budget_network
+      - family_budget_db
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
       interval: 5s
@@ -22,7 +22,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     volumes:
-      - ./backend:/app
+      - ./backend/src:/app/src
     environment:
       DB_HOST: db
       DB_PORT: 5432
@@ -35,11 +35,25 @@ services:
       db:
         condition: service_healthy
     networks:
-      - family_budget_network
+      - family_budget_db
+      - family_buget_bot
+
+#  bot:
+#    build:
+#      context: ./bot
+#      dockerfile: Dockerfile
+#    volumes:
+#      - ./bot:/app
+#    environment:
+#      TG_KEY: 1
+#    networks:
+#      - family_budget_bot
 
 volumes:
   postgres_data:
 
 networks:
-  family_budget_network:
+  family_budget_db:
+    driver: bridge
+  family_buget_bot:
     driver: bridge

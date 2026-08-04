@@ -29,14 +29,16 @@ class User(Base):
     )
     is_admin: Mapped[bool] = mapped_column(default=False)
 
-    family: Mapped[Optional[Family]] = relationship(
+    family: Mapped[Optional["Family"]] = relationship(
         "Family",
-        back_populates="users"
+        back_populates="users",
+        foreign_keys=[family_id]
     )
 
-    transactions: Mapped[List[Transaction]] = relationship(
+    transactions: Mapped[List["Transaction"]] = relationship(
         "Transaction",
-        back_populates="user"
+        back_populates="user",
+        foreign_keys="[Transaction.user_id]"
     )
 
 class Family(Base):
@@ -53,7 +55,8 @@ class Family(Base):
 
     users: Mapped[List[User]] = relationship(
         "User",
-        back_populates="family"
+        back_populates="family",
+        foreign_keys=[User.family_id]
     )
 
 class Transaction(Base):
@@ -71,7 +74,8 @@ class Transaction(Base):
 
     user: Mapped[User] = relationship(
         "User",
-        back_populates="transactions"
+        back_populates="transactions",
+        foreign_keys=[user_id]
     )
 
 ModelType = TypeVar("ModelType", bound=Base)

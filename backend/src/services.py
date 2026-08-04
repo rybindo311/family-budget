@@ -1,76 +1,192 @@
-from typing import TypeVar, List, Dict, Set, Any
-from sqlalchemy.ext.asyncio import AsyncSession
+from abc import ABC, abstractmethod
+from typing import List, Dict, Set, Any, Annotated
 
-from src.repositories.repositories_factory import RepositoriesFactory, Repositories
-from src.schemas.base import CreateSchemaType, UpdateSchemaType
-from src.schemas.statistic import TransactionsFilterType, StatisticsSettingsType
+from fastapi import Depends
+from sqlalchemy.ext.asyncio import result
 
-
-
-
-class DataServise:
-    def __init__(self, db: AsyncSession):
-        self.db = db
-        self.repo_factory = RepositoriesFactory(db=db)
-
-    async def get(self, table: Repositories, id: int):
-        return await self.repo_factory.get(repo_class=table, id=id)
-
-    async def delete(self, table: Repositories, id: int):
-        return await self.repo_factory.delete(repo_class=table, id=id)
-
-    async def create(self, schema: CreateSchemaType):
-        return await self.repo_factory.create(schema=schema)
-
-    async def update(self, schema: UpdateSchemaType):
-        return await self.repo_factory.update(schema=schema)
+from src.repositories.query_objects import UserStatisticQueryDep, FamilyStatisticQueryDep
+from src.repositories.repositories import UserRepoDep, FamilyRepoDep, TransactionRepoDep
+from src.schemas.base import *
+from src.schemas.statistic import UserStatisticFilter, FamilyStatisticFilter, FamilyStatisticSettings, \
+    UserStatisticSettings, UserStatisticResponse, FamilyStatisticResponse
+from src.utils import build_json_tree, Level
 
 
-class TransactionsServise:
-    def __init__(self, db: AsyncSession):
-        self.db = db
-        self.repo_factory = RepositoriesFactory(db=db)
+class CRUDService(ABC):
 
-    def _table_data_to_json(
+    @abstractmethod
+    async def get(self, id: int):
+        raise NotImplementedError
+
+    @abstractmethod
+    async def get_all(self, schema: CreateSchemaType):
+        raise NotImplementedError
+
+    @abstractmethod
+    async def create(self, data: CreateSchemaType):
+        raise NotImplementedError
+
+    @abstractmethod
+    async def update(self, id: int, data: UpdateSchemaType):
+        raise NotImplementedError
+
+    @abstractmethod
+    async def delete(self, id: int):
+        raise NotImplementedError
+
+
+class UserService():
+
+    def __init__(self, repo: UserRepoDep):
+        self.repo = repo
+
+    async def get_by_id(self, id: int) -> ResponseUserSchema:
+        user = await self.repo.get(id)
+        if not user:
+            raise ValueError(f"Пользователь не найден")
+        return user
+
+    async def get_all(self, skip: int = 0, limit: int = 20) -> list[ResponseUserSchema]:
+        return await self.repo.get_all()
+
+    async def get_by_email(self, email: str) -> ResponseUserSchema:
+        result =  await self.repo.get_by_email(email)
+        if result is None:
+            raise ValueError("Пользователь с данным email не найден")
+        return result
+
+    async def get_by_family(self, family_id: int) -> list[ResponseUserSchema]:
+        result = await self.repo.get_users_by_family_id(family_id)
+        if result is None:
+            return []
+        return result
+
+    async def register_user(self, data: CreateUserSchema) -> ResponseUserSchema:
+        if await self.repo.get_by_email(data.email):
+            raise ValueError("Пользователь с данным email уже зарегистрирован")
+        return await self.repo.create(data)
+
+    async def update(self, id: int, data: UpdateUserSchema) -> ResponseUserSchema:
+        if not await self.repo.get(id):
+            raise ValueError(f"Пользователь не найден")
+        return await self.repo.update(data)
+
+    async def delete(self, id: int) -> dict:
+        user = await self.repo.delete(id)
+        return {
+            "result": f"Пользователь {user.username}, успешно удалён",
+        }
+
+
+class TransactionService(CRUDService):
+
+    def __init__(self, repo: TransactionRepoDep):
+        self.repo = repo
+
+    async def get(self, id: int) -> ResponseTransactionSchema:
+        transaction = await self.repo.get(id)
+        if not transaction:
+            raise ValueError("Транзвкция не найдена")
+        return transaction
+
+    async def get_all(self, skip: int = 0, limit: int = 20) -> list[ResponseTransactionSchema]:
+        return await self.repo.get_all()
+
+    async def create(self, data: CreateTransactionSchema) -> ResponseTransactionSchema:
+        return await self.repo.create(data)
+
+    async def update(self, id: int, data: UpdateTransactionSchema) -> ResponseTransactionSchema:
+        return await self.repo.update(data)
+
+    async def delete(self, id: int) -> dict:
+        transaction = await self.repo.delete(id)
+        return {
+            "result": f"Транзакция {transaction.category} {transaction.amount} "
+                      f"{transaction.created_at}, успешно удалёнa",
+        }
+
+    async def get_whith_filters(self, data):
+        return await self.repo.get_whith_fiters(data)
+
+
+class FamilyService(CRUDService):
+
+    def __init__(self, repo: FamilyRepoDep):
+        self.repo = repo
+
+    async def get(self, id: int) -> ResponseFamilySchema:
+        family = await self.repo.get(id)
+        if not family:
+            raise ValueError("Семья не найдена")
+        return family
+
+    async def get_all(self, skip: int = 0, limit: int = 20) -> list[ResponseFamilySchema]:
+        return await self.repo.get_all()
+
+    async def create(self, data: CreateFamilySchema) -> ResponseFamilySchema:
+        return await self.repo.create(data)
+
+    async def update(self, id: int, data: UpdateFamilySchema) -> ResponseFamilySchema:
+        return await self.repo.update(data)
+
+    async def delete(self, id: int) -> dict:
+        family = await self.repo.delete(id)
+        return  {
+            "result": f"Семья {family.name}, успешно удалена"
+        }
+
+
+class StatisticService:
+    def __init__(
             self,
-            data_list: List[Dict[str, Any]],
-            group_by_key: str,
-            root_keys: Set[str],
-            nested_list_key: str
-    ) -> List[Dict[str, Any]]:
-        grouped_registry = {}
+            user_query: UserStatisticQueryDep,
+            family_query: FamilyStatisticQueryDep
+    ):
+        self.user_query = user_query
+        self.family_query = family_query
 
-        for row in data_list:
-            group_id = row.get(group_by_key)
+    async def get_family_transactions(self, filters: FamilyStatisticFilter):
+        return await self.family_query.execute(options=filters)
 
-            # Безопасный пропуск, если ключ группировки отсутствует
-            if group_id is None:
-                continue
+    async def get_user_transactions(self, filters: UserStatisticFilter):
+        return await self.user_query.execute(options=filters)
 
-            if group_id not in grouped_registry:
-                # Инициализируем группу базовыми полями верхнего уровня
-                grouped_registry[group_id] = {}
+    async def get_family_statistis(self, settings: FamilyStatisticSettings) -> list[FamilyStatisticResponse]:
 
-                # Вычисляем ключи, которые должны остаться в корне группы
-                all_row_keys = set(row.keys())
-                root_fields = all_row_keys - root_keys
+        flat_data = await self.get_family_transactions(filters=settings)
 
-                for key in root_fields:
-                    grouped_registry[group_id][key] = row.get(key)
+        levels = [
+            Level(name="families", main="family_id", others=["family_name"]),
+            Level(name="users", main="user_id", others=["username"]),
+            Level(name="categories", main="category")
+        ]
 
-                # Создаем пустой список для будущих вложенных элементов
-                grouped_registry[group_id][nested_list_key] = []
+        result = build_json_tree(
+            flat_data=flat_data,
+            levels=levels
+        )
 
-            # Формируем вложенный объект (только из ключей для группировки)
-            nested_item = {key: row.get(key) for key in root_keys if key in row}
+        return [FamilyStatisticResponse.model_validate(row) for row in result]
 
-            # Добавляем вложенный объект в список текущей группы
-            grouped_registry[group_id][nested_list_key].append(nested_item)
+    async def get_user_statistics(self, settings: UserStatisticSettings) -> list[UserStatisticResponse]:
 
-        return list(grouped_registry.values())
+        flat_data = await self.get_user_transactions(filters=settings)
 
-    async def get_transactions(self, schema: TransactionsFilterType):
-        return await self.repo_factory.get_transactions(schema=schema)
+        levels = [
+            Level(name="users", main="user_id", others=["username"]),
+            Level(name="categories", main="category")
+        ]
 
-    async def get_statistics(self, schema: StatisticsSettingsType):
-        pass
+        result = build_json_tree(
+            flat_data=flat_data,
+            levels=levels
+        )
+
+        return [UserStatisticResponse.model_validate(row) for row in result]
+
+
+
+UserServiceDep = Annotated[UserService, Depends(UserService)]
+TransactionServiceDep = Annotated[TransactionService, Depends(TransactionService)]
+FamilyServiceDep = Annotated[FamilyService, Depends(FamilyService)]
+StatisticServiceDep = Annotated[StatisticService, Depends(StatisticService)]

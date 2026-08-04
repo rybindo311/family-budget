@@ -1,15 +1,9 @@
-# Байтовый кэш Python
+# === PYTHON ===
 __pycache__/
 *.py[cod]
 *$py.class
-
-# Виртуальные окружения
-venv/
-env/
-ENV/
-.env
-
-# Файлы сборки и дистрибутивы
+*.so
+.Python
 build/
 develop-eggs/
 dist/
@@ -25,14 +19,82 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+MANIFEST
 
-# Настройки IDE (PyCharm, VS Code и др.)
+# === ENVIRONMENT ===
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+pythonenv*
+
+# === IDE ===
+# PyCharm
 .idea/
+*.iml
+.python-version
+.virtualenvs
+
+# VSCode
 .vscode/
+*.code-workspace
+
+# === OS ===
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
 *.swp
 *.swo
+*~
+~$*
+*.lock
 
-# Секретные данные и конфигурации
-.env
-local_settings.py
-secrets.py
+# === LOGS ===
+logs/
+*.log
+*.pid
+*.seed
+*.pid.lock
+
+# === DATABASES ===
+*.db
+*.sqlite
+*.sqlite3
+
+# === DOCKER ===
+.dockerignore
+*.tar.gz
+*.tar
+
+# === TESTING ===
+.pytest_cache/
+.coverage
+htmlcov/
+.tox
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+
+# === MISC ===
+*.pem
+*.crt
+*.key
+*.pub
+.directory
+*.bak
+*.tmp
+*.temp
+
+# === PROJECT SPECIFIC ===
+.env.local
+.env.production
+.aws/
+.ssh/

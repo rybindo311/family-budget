@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import List, TypeVar
 
-from pydantic import BaseModel, field_validator, model_validator, Field
+from pydantic import BaseModel, field_validator, model_validator, Field, ConfigDict
 
 
 class DateValidator(BaseModel):
@@ -43,12 +43,16 @@ class CategoriesFilterMixin(BaseModel):
     )
 
 class UserStatisticFilter(CategoriesFilterMixin, BaseFilter):
+    model_config = ConfigDict(extra='ignore')
+
     user_id: int | None = Field(
         None,
         description="Id пользователя."
     )
 
 class FamilyStatisticFilter(CategoriesFilterMixin, BaseFilter):
+    model_config = ConfigDict(extra='ignore')
+
     family_id: int | None = Field(
         None,
         description="Id семьи."
@@ -56,8 +60,6 @@ class FamilyStatisticFilter(CategoriesFilterMixin, BaseFilter):
 
 class StatisticsFilter(FamilyStatisticFilter, UserStatisticFilter):
     pass
-
-TransactionsFilterType = TypeVar("TransactionsFilterType", bound=BaseFilter)
 
 #===================== Settings models ===================
 class CategoriesSettingsMixin(BaseModel):
@@ -77,12 +79,6 @@ class FamilyStatisticSettings(CategoriesSettingsMixin, FamilyStatisticFilter):
 
 class StatisticSettings(FamilyStatisticSettings, UserStatisticSettings):
     pass
-
-StatisticsSettingsType = TypeVar("StatisticsSettingsType", [
-    UserStatisticSettings,
-    FamilyStatisticSettings,
-    StatisticSettings
-])
 
 #===================== Response models ===================
 class BaseStatisticResponse(BaseModel):

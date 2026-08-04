@@ -10,7 +10,7 @@ __all__ = [
     "CreateUserSchema", "UpdateUserSchema", "ResponseUserSchema",
     "CreateFamilySchema", "UpdateFamilySchema", "ResponseFamilySchema",
     "CreateTransactionSchema", "UpdateTransactionSchema", "ResponseTransactionSchema",
-    "CreateSchemaType", "UpdateSchemaType", "ResponseSchemaType"
+    "CreateSchemaType", "UpdateSchemaType", "ResponseSchemaType", "SchemaType"
 ]
 
 #=========== Base schemas ===========
@@ -30,13 +30,12 @@ class ResponseSchema (BaseSchema):
 class CreateUserSchema(CreateSchema):
     username: str = Field(..., min_length=3, max_length=50)
     password: str = Field(..., min_length=6, max_length=50)
-    email: EmailStr | None = Field(None)
+    email: EmailStr = Field(...)
 
 class UpdateUserSchema(UpdateSchema):
     username: str | None = Field(None, min_length=3, max_length=50)
     password: str | None = Field(None, min_length=6, max_length=50)
     email: EmailStr | None = Field(None)
-    is_active: bool | None = Field(None)
     family_id: int | None = Field(None)
     is_admin: bool | None = Field(None)
 
@@ -44,7 +43,6 @@ class ResponseUserSchema(ResponseSchema):
     id: int
     username: str
     email: EmailStr | None = None
-    is_active: bool
     family_id: int | None = None
     is_admin: bool
 
