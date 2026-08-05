@@ -1,13 +1,17 @@
 from abc import ABC, abstractmethod
+from typing import Self
 
 from src.database import SessionDep
-from src.repositories.repositories import UserRepository, FamilyRepository, TransactionRepository
+from src.repositories.repositories import (
+    FamilyRepository,
+    TransactionRepository,
+    UserRepository,
+)
 
 
 class AbstractUnitOfWork(ABC):
-
     @abstractmethod
-    async def __aenter__(self):
+    async def __aenter__(self) -> Self:
         raise NotImplementedError
 
     async def __aexit__(self, exc_type, exc_val, exc_tb):
@@ -26,14 +30,15 @@ class AbstractUnitOfWork(ABC):
 
 
 class SQLAlchemyUnitOfWork(AbstractUnitOfWork):
-
     def __init__(self, session: SessionDep):
         self.session = session
 
-    async def __aenter__ (self) -> SQLAlchemyUnitOfWork:
-        users: UserRepository = UserRepository(db=self.session)
-        families: FamilyRepository = FamilyRepository(db=self.session)
-        transactions: TransactionRepository = TransactionRepository(db=self.session)
+    async def __aenter__(self) -> Self:
+        self.users: UserRepository = UserRepository(db=self.session)
+        self.families: FamilyRepository = FamilyRepository(db=self.session)
+        self.transactions: TransactionRepository = TransactionRepository(
+            db=self.session
+        )
         return self
 
     async def __aexit__(self, exc_type, exc_val, exc_tb) -> None:

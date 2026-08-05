@@ -1,24 +1,20 @@
-from typing import Generic, Type, List, Dict, Union, Annotated
+from typing import Annotated
 
 from fastapi import Depends
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.models import User, Family, Transaction, ModelType
-from src.schemas.base import *
 from src.database import SessionDep
+from src.models import Family, Transaction, User
+from src.schemas.base import *
 
 
-
-
-#=================== Base repositories ==============
-class BaseRepository[ModelType,
-                     CreateSchemaType,
-                     UpdateSchemaType,
-                     ResponseSchemaType]:
+# =================== Base repositories ==============
+class BaseRepository[ModelType, CreateSchemaType, UpdateSchemaType, ResponseSchemaType]:
     """Базовый класс для работы с БД"""
 
-    def __init__(self, db: SessionDep, model: ModelType, response_schema: ResponseSchemaType):
+    def __init__(
+        self, db: SessionDep, model: ModelType, response_schema: ResponseSchemaType
+    ):
         self.db = db
         self.model: ModelType = model
         self.response_schema: ResponseSchemaType = response_schema
@@ -66,12 +62,11 @@ class BaseRepository[ModelType,
             return None
         return self.response_schema.model_validate(item)
 
-    async def get_all(self, skip: int = 0, limit: int = 20) -> List[ResponseSchemaType]:
+    async def get_all(self, skip: int = 0, limit: int = 20) -> list[ResponseSchemaType]:
         """Получение полного списка элементов из базы"""
         query = select(self.model).offset(skip).limit(limit)
         result = (await self.db.execute(query)).scalars().all()
         return [self.response_schema.model_validate(item) for item in result]
-
 
     async def delete(self, id: int) -> ResponseSchemaType:
         """Удаление элемента по id"""
@@ -88,13 +83,9 @@ class BaseRepository[ModelType,
             raise ValueError(f"Failed to delete item: {e}")
 
 
-class UserRepository(BaseRepository[
-                         User,
-                         CreateUserSchema,
-                         UpdateUserSchema,
-                         ResponseUserSchema
-                     ]):
-
+class UserRepository(
+    BaseRepository[User, CreateUserSchema, UpdateUserSchema, ResponseUserSchema]
+):
     def __init__(self, db: SessionDep):
         super().__init__(db, model=User, response_schema=ResponseUserSchema)
 
@@ -113,36 +104,34 @@ class UserRepository(BaseRepository[
         return [self.response_schema.model_validate(item) for item in items]
 
 
-
-class FamilyRepository(BaseRepository[
-                           Family,
-                           CreateFamilySchema,
-                           UpdateFamilySchema,
-                           ResponseFamilySchema
-                       ]):
-
+class FamilyRepository(
+    BaseRepository[Family, CreateFamilySchema, UpdateFamilySchema, ResponseFamilySchema]
+):
     def __init__(self, db: SessionDep):
         super().__init__(db, model=Family, response_schema=ResponseFamilySchema)
 
 
-class TransactionRepository(BaseRepository[
-                                Transaction,
-                                CreateTransactionSchema,
-                                UpdateTransactionSchema,
-                                ResponseTransactionSchema
-                            ]):
-
+class TransactionRepository(
+    BaseRepository[
+        Transaction,
+        CreateTransactionSchema,
+        UpdateTransactionSchema,
+        ResponseTransactionSchema,
+    ]
+):
     def __init__(self, db: SessionDep):
-        super().__init__(db, model=Transaction, response_schema=ResponseTransactionSchema)
+        super().__init__(
+            db, model=Transaction, response_schema=ResponseTransactionSchema
+        )
 
-    async def get_whith_fiters(self, filters: List):
+    async def get_whith_fiters(self, filters: list):
         query = (
             select(
                 Transaction.id,
                 Transaction.user_id,
                 User.username,
                 Transaction.category,
-                Transaction.amount
+                Transaction.amount,
             )
             .where(*filters)
             .order_by(Transaction.created_at.desc())
@@ -151,6 +140,7 @@ class TransactionRepository(BaseRepository[
         result = await self.db.execute(query)
 
         return result.all()
+
 
 UserRepoDep = Annotated[UserRepository, Depends(UserRepository)]
 FamilyRepoDep = Annotated[FamilyRepository, Depends(FamilyRepository)]

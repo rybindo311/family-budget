@@ -1,36 +1,48 @@
 from datetime import datetime
 from typing import TypeVar
 
-from pydantic import BaseModel, ConfigDict, Field, EmailStr
-
-
-
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 __all__ = [
-    "CreateUserSchema", "UpdateUserSchema", "ResponseUserSchema",
-    "CreateFamilySchema", "UpdateFamilySchema", "ResponseFamilySchema",
-    "CreateTransactionSchema", "UpdateTransactionSchema", "ResponseTransactionSchema",
-    "CreateSchemaType", "UpdateSchemaType", "ResponseSchemaType", "SchemaType"
+    "CreateFamilySchema",
+    "CreateSchemaType",
+    "CreateTransactionSchema",
+    "CreateUserSchema",
+    "ResponseFamilySchema",
+    "ResponseSchemaType",
+    "ResponseTransactionSchema",
+    "ResponseUserSchema",
+    "SchemaType",
+    "UpdateFamilySchema",
+    "UpdateSchemaType",
+    "UpdateTransactionSchema",
+    "UpdateUserSchema",
 ]
 
-#=========== Base schemas ===========
+
+# =========== Base schemas ===========
 class BaseSchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-class CreateSchema (BaseSchema):
+
+class CreateSchema(BaseSchema):
     pass
 
-class UpdateSchema (BaseSchema):
+
+class UpdateSchema(BaseSchema):
     id: int
 
-class ResponseSchema (BaseSchema):
+
+class ResponseSchema(BaseSchema):
     pass
 
-#=========== User schemas ===========
+
+# =========== User schemas ===========
 class CreateUserSchema(CreateSchema):
     username: str = Field(..., min_length=3, max_length=50)
     password: str = Field(..., min_length=6, max_length=50)
     email: EmailStr = Field(...)
+
 
 class UpdateUserSchema(UpdateSchema):
     username: str | None = Field(None, min_length=3, max_length=50)
@@ -39,6 +51,7 @@ class UpdateUserSchema(UpdateSchema):
     family_id: int | None = Field(None)
     is_admin: bool | None = Field(None)
 
+
 class ResponseUserSchema(ResponseSchema):
     id: int
     username: str
@@ -46,15 +59,18 @@ class ResponseUserSchema(ResponseSchema):
     family_id: int | None = None
     is_admin: bool
 
-#=========== Family schemas ==============
+
+# =========== Family schemas ==============
 class CreateFamilySchema(CreateSchema):
     name: str = Field(..., min_length=3, max_length=50)
     admin_id: int = Field(...)
+
 
 class UpdateFamilySchema(UpdateSchema):
     name: str | None = Field(None, min_length=3, max_length=50)
     admin_id: int | None = Field(None)
     is_active: bool | None = Field(None)
+
 
 class ResponseFamilySchema(ResponseSchema):
     id: int
@@ -62,15 +78,18 @@ class ResponseFamilySchema(ResponseSchema):
     admin_id: int
     is_active: bool
 
-#=========== Transaction schemas ===========
+
+# =========== Transaction schemas ===========
 class CreateTransactionSchema(CreateSchema):
     amount: int = Field(..., gt=0)
     category: str = Field(...)
     user_id: int
 
+
 class UpdateTransactionSchema(UpdateSchema):
     amount: int | None = Field(None, gt=0)
     category: str | None = Field(None)
+
 
 class ResponseTransactionSchema(ResponseSchema):
     id: int
@@ -79,7 +98,8 @@ class ResponseTransactionSchema(ResponseSchema):
     user_id: int
     created_at: datetime
 
-#===================== Types ================
+
+# ===================== Types ================
 SchemaType = TypeVar("SchemaType", bound=BaseSchema)
 CreateSchemaType = TypeVar("CreateSchemaType", bound=CreateSchema)
 UpdateSchemaType = TypeVar("UpdateSchemaType", bound=UpdateSchema)

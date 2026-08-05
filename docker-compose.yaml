@@ -47,6 +47,7 @@ services:
 #    environment:
 #      TG_KEY: 1
 #    networks:
+#      - family_budget_db
 #      - family_budget_bot
 
 volumes:

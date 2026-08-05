@@ -1,10 +1,6 @@
 import asyncio
 from datetime import datetime, timezone
 
-# Используем асинхронные методы SQLAlchemy
-from sqlalchemy.ext.asyncio import AsyncSession
-
-# Импортируем движок и фабрику сессий напрямую из вашего файла конфигурации БД
 from src.database import engine, new_async_session
 from src.models import Base, Family, Transaction, User
 
@@ -96,4 +92,3 @@ async def populate_database():
 if __name__ == "__main__":
     # Запускаем асинхронную функцию через asyncio.run
     asyncio.run(populate_database())
-
