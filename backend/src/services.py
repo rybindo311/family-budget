@@ -17,7 +17,7 @@ from src.schemas.statistic_models import (
     UserStatisticResponse,
     UserStatisticSettings,
 )
-from src.utils import Level, build_json_tree
+from src.utils import Level, JsonTreeBuilder
 
 
 class CRUDService(ABC):
@@ -169,7 +169,8 @@ class StatisticService:
             Level(name="categories", main="category"),
         ]
 
-        result = build_json_tree(flat_data=flat_data, levels=levels)
+        builder = JsonTreeBuilder(levels=levels)
+        result = builder.build_json_tree(flat_data=flat_data)
 
         return [FamilyStatisticResponse.model_validate(row) for row in result]
 
@@ -184,7 +185,8 @@ class StatisticService:
             Level(name="categories", main="category"),
         ]
 
-        result = build_json_tree(flat_data=flat_data, levels=levels)
+        builder = JsonTreeBuilder(levels=levels)
+        result = builder.build_json_tree(flat_data=flat_data)
 
         return [UserStatisticResponse.model_validate(row) for row in result]
 

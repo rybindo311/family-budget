@@ -18,7 +18,7 @@ class AbstractQuery(ABC):
         raise NotImplementedError()
 
 
-class AbstractStatisticQuery(AbstractQuery):
+class AbstractStatisticQuery(AbstractQuery, ABC):
     def __init__(self):
         self.filters: list = []
 
