@@ -22,7 +22,6 @@ BUILD_LEVEL_CASES = (
                 }
             },
         ),
-
         # 2. Агрегация одинаковых сущностей
         (
             [Level(name="regions", main="reg_id")],
@@ -40,7 +39,6 @@ BUILD_LEVEL_CASES = (
                 }
             },
         ),
-
         # 3. Несколько сущностей одного уровня
         (
             [Level(name="regions", main="reg_id")],
@@ -64,7 +62,6 @@ BUILD_LEVEL_CASES = (
                 },
             },
         ),
-
         # 4. Сохранение дополнительных полей others
         (
             [
@@ -100,7 +97,6 @@ BUILD_LEVEL_CASES = (
                 }
             },
         ),
-
         # 6. Два уровня вложенности
         (
             [
@@ -147,7 +143,6 @@ BUILD_LEVEL_CASES = (
                 }
             },
         ),
-
         # 7. Три уровня вложенности
         (
             [
@@ -187,7 +182,6 @@ BUILD_LEVEL_CASES = (
                 }
             },
         ),
-
         # 8. Одинаковые дочерние сущности у разных родителей
         (
             [
@@ -236,7 +230,6 @@ BUILD_LEVEL_CASES = (
                 },
             },
         ),
-
         # 9. Пустой список данных
         (
             [Level(name="regions", main="reg_id")],
@@ -244,7 +237,6 @@ BUILD_LEVEL_CASES = (
             does_not_raise(),
             {},
         ),
-
         # 10. Отсутствует amount
         (
             [Level(name="regions", main="reg_id")],
@@ -254,7 +246,6 @@ BUILD_LEVEL_CASES = (
             pytest.raises(KeyError, match="amount"),
             None,
         ),
-
         # 11. Отсутствует основной ключ уровня
         (
             [Level(name="regions", main="reg_id")],
@@ -264,7 +255,6 @@ BUILD_LEVEL_CASES = (
             pytest.raises(KeyError, match="reg_id"),
             None,
         ),
-
         # 12. Отсутствует поле из others
         (
             [
@@ -296,7 +286,6 @@ FORMAT_TO_LIST_CASES = (
             does_not_raise(),
             [],
         ),
-
         # 2. Один уровень
         (
             [Level(name="regions", main="reg_id")],
@@ -317,7 +306,6 @@ FORMAT_TO_LIST_CASES = (
                 }
             ],
         ),
-
         # 3. Несколько элементов одного уровня
         (
             [Level(name="regions", main="reg_id")],
@@ -349,7 +337,6 @@ FORMAT_TO_LIST_CASES = (
                 },
             ],
         ),
-
         # 4. Два уровня вложенности
         (
             [
@@ -398,7 +385,6 @@ FORMAT_TO_LIST_CASES = (
                 }
             ],
         ),
-
         # 5. Пустые дети не создают ключ вложенности
         (
             [
@@ -422,7 +408,6 @@ FORMAT_TO_LIST_CASES = (
                 }
             ],
         ),
-
         # 6. Три уровня вложенности
         (
             [
@@ -475,7 +460,6 @@ FORMAT_TO_LIST_CASES = (
                 }
             ],
         ),
-
         # 7. Сохранение дополнительных полей
         (
             [Level(name="regions", main="reg_id", others=["currency"])],
@@ -498,7 +482,6 @@ FORMAT_TO_LIST_CASES = (
                 }
             ],
         ),
-
         # 8. Неизменность данных при отсутствии детей
         (
             [Level(name="regions", main="reg_id")],

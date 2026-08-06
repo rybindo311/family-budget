@@ -15,6 +15,7 @@ def test_build_level(levels, data, expectation, expected):
         if expected is not None:
             assert expected == result
 
+
 @pytest.mark.parametrize(*FORMAT_TO_LIST_CASES)
 def test_format_to_list(levels, data, expectation, expected):
     with expectation:

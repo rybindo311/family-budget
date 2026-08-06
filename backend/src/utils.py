@@ -8,45 +8,34 @@ class Level:
     main: str
     others: list[str] = field(default_factory=list)
 
-class JsonTreeBuilder:
 
+class JsonTreeBuilder:
     def __init__(self, levels: list[Level]):
+        if len(levels) == 0:
+            raise ValueError("Levels must have at least one level")
         self.levels = levels
         self.max_depth = len(levels)
 
-    def _build_level(
-            self,
-            row: dict,
-            root: dict,
-            depth: int = 0
-    ) -> None:
+    def _build_level(self, row: dict, root: dict, depth: int = 0) -> None:
         cur_level = self.levels[depth]
         item_id_name = cur_level.main
         item_id = row[item_id_name]
 
         if item_id not in root:
             root[item_id] = (
-                    {item_id_name: item_id}
-                    | {item: row[item] for item in cur_level.others}
-                    | {"count": 1, "amount": row["amount"]}
-                    | {"_children": {}}
+                {item_id_name: item_id}
+                | {item: row[item] for item in cur_level.others}
+                | {"count": 1, "amount": row["amount"]}
+                | {"_children": {}}
             )
         else:
             root[item_id]["count"] += 1
             root[item_id]["amount"] += row["amount"]
 
         if depth + 1 < self.max_depth:
-            self._build_level(
-                row=row,
-                root=root[item_id]["_children"],
-                depth=depth + 1
-            )
+            self._build_level(row=row, root=root[item_id]["_children"], depth=depth + 1)
 
-    def _format_to_lists(
-            self,
-            data: dict[str, Any],
-            depth: int = 0
-    ) -> list[dict]:
+    def _format_to_lists(self, data: dict[str, Any], depth: int = 0) -> list[dict]:
 
         list_data = []
 

@@ -74,7 +74,6 @@ BUILD_JSON_TREE = (
                 },
             ],
         ),
-
         # 2. Пустой вход
         (
             [
@@ -84,7 +83,6 @@ BUILD_JSON_TREE = (
             does_not_raise(),
             [],
         ),
-
         # 3. Один уровень без вложенности
         (
             [
@@ -114,7 +112,6 @@ BUILD_JSON_TREE = (
                 },
             ],
         ),
-
         # 4. Три уровня вложенности
         (
             [
@@ -164,7 +161,6 @@ BUILD_JSON_TREE = (
                 }
             ],
         ),
-
         # 5. Одинаковые дочерние элементы у разных родителей
         (
             [
@@ -211,7 +207,6 @@ BUILD_JSON_TREE = (
                 },
             ],
         ),
-
         # 6. Отсутствие обязательного поля amount
         (
             [
@@ -225,7 +220,6 @@ BUILD_JSON_TREE = (
             pytest.raises(KeyError, match="amount"),
             None,
         ),
-
         # 7. Отсутствие обязательного идентификатора
         (
             [
@@ -239,7 +233,6 @@ BUILD_JSON_TREE = (
             pytest.raises(KeyError, match="reg_id"),
             None,
         ),
-
         # 8. Отсутствие конфигурации уровней
         (
             [],
@@ -252,7 +245,6 @@ BUILD_JSON_TREE = (
             pytest.raises(ValueError),
             None,
         ),
-
         # 9. Большая агрегация одного уровня
         (
             [

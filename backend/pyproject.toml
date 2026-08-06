@@ -36,3 +36,6 @@ extend-immutable-calls = ["fastapi.Query", "fastapi.Depends", "fastapi.Path", "f
 [tool.mypy]
 namespace_packages = true
 explicit_package_bases = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
