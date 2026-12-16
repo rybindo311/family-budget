@@ -96,3 +96,6 @@ dmypy.json
 .env.production
 .aws/
 .ssh/
+
+# === AI ===
+CLAUDE.md
