@@ -43,7 +43,7 @@ services:
 #      context: ./bot
 #      dockerfile: Dockerfile
 #    volumes:
-#      - ./bot:/app
+#      - ./bot/src:/app/src
 #    environment:
 #      TG_KEY: 1
 #    networks:
