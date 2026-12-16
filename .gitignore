@@ -54,7 +54,6 @@ Thumbs.db
 *.swo
 *~
 ~$*
-*.lock
 
 # === LOGS ===
 logs/
@@ -69,7 +68,6 @@ logs/
 *.sqlite3
 
 # === DOCKER ===
-.dockerignore
 *.tar.gz
 *.tar
 
