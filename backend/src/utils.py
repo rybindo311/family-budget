@@ -52,9 +52,9 @@ class JsonTreeBuilder:
             list_data.append(row)
         return list_data
 
-    def build_json_tree(self, flat_data: list[dict[str, any]]) -> list[dict]:
+    def build_json_tree(self, flat_data: list[dict[str, Any]]) -> list[dict]:
 
-        tree_data = {}
+        tree_data: dict[Any, dict[str, Any]] = {}
 
         for row in flat_data:
             self._build_level(row=row, root=tree_data)

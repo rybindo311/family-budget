@@ -1,130 +1,123 @@
-from typing import Annotated
+from abc import ABC, abstractmethod
+from collections.abc import Sequence
+from typing import Any
 
-from fastapi import Depends
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, inspect, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.database import SessionDep
-from src.models import Family, Transaction, User
-from src.schemas.base import *
+from src.dto import FamilyDTO, TransactionDetailsDTO, TransactionDTO, UserDTO
+from src.models import Base, Family, Transaction, User
 
 
-# =================== Base repositories ==============
-class BaseRepository[ModelType, CreateSchemaType, UpdateSchemaType, ResponseSchemaType]:
-    """Базовый класс для работы с БД"""
+class BaseRepository[ModelT: Base, DTOT](ABC):
+    """
+    Общие операции с таблицей. Модели наружу не выходят, только DTO.
+    Транзакцией управляет сервис.
+    """
 
-    def __init__(
-        self, db: SessionDep, model: ModelType, response_schema: ResponseSchemaType
-    ):
-        self.db = db
-        self.model: ModelType = model
-        self.response_schema: ResponseSchemaType = response_schema
+    model: type[ModelT]
 
-    async def create(self, schema: CreateSchemaType) -> ResponseSchemaType:
-        """Создание новой записи в БД"""
-        try:
-            new_item = self.model(**schema.model_dump())
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
 
-            self.db.add(new_item)
-            await self.db.flush()
-            await self.db.refresh(new_item)
+    @staticmethod
+    @abstractmethod
+    def _to_dto(item: ModelT) -> DTOT:
+        raise NotImplementedError
 
-            return self.response_schema.model_validate(new_item)
+    async def get(self, id: int) -> DTOT | None:
+        item = await self.session.get(self.model, id)
+        return None if item is None else self._to_dto(item)
 
-        except Exception as e:
-            await self.db.rollback()
-            raise ValueError(f"Failed to create new item: {e}")
+    async def get_all(self, skip: int = 0, limit: int = 20) -> list[DTOT]:
+        query = (
+            select(self.model)
+            .order_by(*inspect(self.model).primary_key)
+            .offset(skip)
+            .limit(limit)
+        )
+        return [self._to_dto(item) for item in await self.session.scalars(query)]
 
-    async def update(self, data: UpdateSchemaType) -> ResponseSchemaType:
-        """Обновление записи в БД"""
-        try:
-            item = await self.db.get(self.model, data.id)
-            if not item:
-                raise ValueError(f"Item not found: {data.id}")
+    async def add(self, values: dict[str, Any]) -> DTOT:
+        item = self.model(**values)
+        self.session.add(item)
+        await self.session.flush()
+        return self._to_dto(item)
 
-            update_data = data.model_dump(exclude_none=True)
-            update_data.pop("id", None)
-
-            for key, value in update_data.items():
-                setattr(item, key, value)
-
-            await self.db.flush()
-            await self.db.refresh(item)
-            return self.response_schema.model_validate(item)
-
-        except Exception as e:
-            await self.db.rollback()
-            raise ValueError(f"Failed to update item: {e}")
-
-    async def get(self, id: int) -> ResponseSchemaType | None:
-        """Поиск эллемента по id"""
-        item = await self.db.get(self.model, id)
-        if not item:
+    async def update(self, id: int, values: dict[str, Any]) -> DTOT | None:
+        """Возвращает None, если записи нет."""
+        item = await self.session.get(self.model, id)
+        if item is None:
             return None
-        return self.response_schema.model_validate(item)
+        for key, value in values.items():
+            setattr(item, key, value)
+        await self.session.flush()
+        return self._to_dto(item)
 
-    async def get_all(self, skip: int = 0, limit: int = 20) -> list[ResponseSchemaType]:
-        """Получение полного списка элементов из базы"""
-        query = select(self.model).offset(skip).limit(limit)
-        result = (await self.db.execute(query)).scalars().all()
-        return [self.response_schema.model_validate(item) for item in result]
-
-    async def delete(self, id: int) -> ResponseSchemaType:
-        """Удаление элемента по id"""
-        try:
-            item = await self.db.get(self.model, id)
-            if not item:
-                raise ValueError(f"Item not found: {id}")
-            await self.db.delete(item)
-            await self.db.flush()
-            return self.response_schema.model_validate(item)
-
-        except Exception as e:
-            await self.db.rollback()
-            raise ValueError(f"Failed to delete item: {e}")
+    async def delete(self, id: int) -> bool:
+        """Возвращает False, если записи нет."""
+        item = await self.session.get(self.model, id)
+        if item is None:
+            return False
+        await self.session.delete(item)
+        await self.session.flush()
+        return True
 
 
-class UserRepository(
-    BaseRepository[User, CreateUserSchema, UpdateUserSchema, ResponseUserSchema]
-):
-    def __init__(self, db: SessionDep):
-        super().__init__(db, model=User, response_schema=ResponseUserSchema)
+class UserRepository(BaseRepository[User, UserDTO]):
+    model = User
 
-    async def get_by_email(self, email: str) -> ResponseUserSchema | None:
-
-        query = select(self.model).where(self.model.email == email)
-        result = await self.db.execute(query)
-        item = result.scalar_one_or_none()
-        return self.response_schema.model_validate(item)
-
-    async def get_users_by_family_id(self, family_id: int) -> list[ResponseUserSchema]:
-
-        query = select(self.model).where(self.model.family_id == family_id)
-        result = await self.db.execute(query)
-        items = result.scalars().all()
-        return [self.response_schema.model_validate(item) for item in items]
-
-
-class FamilyRepository(
-    BaseRepository[Family, CreateFamilySchema, UpdateFamilySchema, ResponseFamilySchema]
-):
-    def __init__(self, db: SessionDep):
-        super().__init__(db, model=Family, response_schema=ResponseFamilySchema)
-
-
-class TransactionRepository(
-    BaseRepository[
-        Transaction,
-        CreateTransactionSchema,
-        UpdateTransactionSchema,
-        ResponseTransactionSchema,
-    ]
-):
-    def __init__(self, db: SessionDep):
-        super().__init__(
-            db, model=Transaction, response_schema=ResponseTransactionSchema
+    @staticmethod
+    def _to_dto(item: User) -> UserDTO:
+        return UserDTO(
+            id=item.id,
+            username=item.username,
+            email=item.email,
+            password=item.password,
+            family_id=item.family_id,
+            is_admin=item.is_admin,
         )
 
-    async def get_whith_fiters(self, filters: list):
+    async def get_by_email(self, email: str) -> UserDTO | None:
+        query = select(User).where(User.email == email)
+        user = (await self.session.scalars(query)).one_or_none()
+        return None if user is None else self._to_dto(user)
+
+    async def get_by_family_id(self, family_id: int) -> list[UserDTO]:
+        query = select(User).where(User.family_id == family_id).order_by(User.id)
+        return [self._to_dto(user) for user in await self.session.scalars(query)]
+
+
+class FamilyRepository(BaseRepository[Family, FamilyDTO]):
+    model = Family
+
+    @staticmethod
+    def _to_dto(item: Family) -> FamilyDTO:
+        return FamilyDTO(
+            id=item.id,
+            name=item.name,
+            admin_id=item.admin_id,
+            is_active=item.is_active,
+        )
+
+
+class TransactionRepository(BaseRepository[Transaction, TransactionDTO]):
+    model = Transaction
+
+    @staticmethod
+    def _to_dto(item: Transaction) -> TransactionDTO:
+        return TransactionDTO(
+            id=item.id,
+            user_id=item.user_id,
+            category=item.category,
+            amount=item.amount,
+            created_at=item.created_at,
+        )
+
+    async def get_with_filters(
+        self, filters: Sequence[ColumnElement[bool]]
+    ) -> list[TransactionDetailsDTO]:
+        """Основа для сравнения и анализа трат (этап 4)."""
         query = (
             select(
                 Transaction.id,
@@ -133,15 +126,9 @@ class TransactionRepository(
                 Transaction.category,
                 Transaction.amount,
             )
+            .join(User, Transaction.user_id == User.id)
             .where(*filters)
             .order_by(Transaction.created_at.desc())
         )
-
-        result = await self.db.execute(query)
-
-        return result.all()
-
-
-UserRepoDep = Annotated[UserRepository, Depends(UserRepository)]
-FamilyRepoDep = Annotated[FamilyRepository, Depends(FamilyRepository)]
-TransactionRepoDep = Annotated[TransactionRepository, Depends(TransactionRepository)]
+        result = await self.session.execute(query)
+        return [TransactionDetailsDTO(**row) for row in result.mappings()]

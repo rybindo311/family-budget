@@ -1,23 +1,6 @@
 from datetime import datetime
-from typing import TypeVar
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
-
-__all__ = [
-    "CreateFamilySchema",
-    "CreateSchemaType",
-    "CreateTransactionSchema",
-    "CreateUserSchema",
-    "ResponseFamilySchema",
-    "ResponseSchemaType",
-    "ResponseTransactionSchema",
-    "ResponseUserSchema",
-    "SchemaType",
-    "UpdateFamilySchema",
-    "UpdateSchemaType",
-    "UpdateTransactionSchema",
-    "UpdateUserSchema",
-]
 
 
 # =========== Base schemas ===========
@@ -30,7 +13,7 @@ class CreateSchema(BaseSchema):
 
 
 class UpdateSchema(BaseSchema):
-    id: int
+    pass
 
 
 class ResponseSchema(BaseSchema):
@@ -97,10 +80,3 @@ class ResponseTransactionSchema(ResponseSchema):
     category: str
     user_id: int
     created_at: datetime
-
-
-# ===================== Types ================
-SchemaType = TypeVar("SchemaType", bound=BaseSchema)
-CreateSchemaType = TypeVar("CreateSchemaType", bound=CreateSchema)
-UpdateSchemaType = TypeVar("UpdateSchemaType", bound=UpdateSchema)
-ResponseSchemaType = TypeVar("ResponseSchemaType", bound=ResponseSchema)

@@ -5,19 +5,13 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from src.config import settings
 
-engine = create_async_engine(
-    settings.DB_URL,
-    echo=True,
-)
+engine = create_async_engine(settings.DB_URL, echo=settings.DB_ECHO)
 
-new_async_session = async_sessionmaker(engine, expire_on_commit=False)
+session_factory = async_sessionmaker(engine, expire_on_commit=False)
 
 
 async def get_session():
-    """
-    Создание генератора ассинхронной сессии
-    """
-    async with new_async_session() as session:
+    async with session_factory() as session:
         yield session
 
 
