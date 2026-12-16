@@ -37,7 +37,7 @@ class Family(Base):
     __tablename__ = "families"
     id: Mapped[intpk]
     name: Mapped[str_50]
-    admin_id: Mapped[int] = mapped_column(ForeignKey(column="users.id"))
+    admin_id: Mapped[int] = mapped_column(ForeignKey(column="users.id"), nullable=True)
     is_active: Mapped[bool]
 
     admin: Mapped[User] = relationship("User", foreign_keys=[admin_id])

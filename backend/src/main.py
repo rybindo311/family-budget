@@ -9,8 +9,7 @@ from src.schemas.statistic_models import (
     UserStatisticResponse,
     UserStatisticSettings,
 )
-from src.seed import populate_database
-from src.services import StatisticServiceDep, TransactionServiceDep, UserServiceDep
+from src.services import StatisticServiceDep, UserServiceDep
 
 app = FastAPI()
 
@@ -35,7 +34,7 @@ async def get_user_transactions(
 @app.get("/stats/user/statistics")
 async def get_user_statistics(
     service: StatisticServiceDep, settings: UserStatisticSettings = Query()
-):
+) -> list[UserStatisticResponse]:
     return await service.get_user_statistics(settings)
 
 
@@ -51,8 +50,3 @@ async def get_family_statistics(
     service: StatisticServiceDep, settings: FamilyStatisticSettings = Query()
 ) -> list[FamilyStatisticResponse]:
     return await service.get_family_statistis(settings)
-
-
-@app.get("/1")
-async def database_setup():
-    await populate_database()

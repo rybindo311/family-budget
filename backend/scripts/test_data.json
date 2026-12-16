@@ -1,0 +1,169 @@
+{
+  "families": [
+    {
+      "name": "Ивановы",
+      "admin_username": "alex_i",
+      "is_active": true
+    },
+    {
+      "name": "Петровы",
+      "admin_username": "mike_p",
+      "is_active": true
+    },
+    {
+      "name": "Сидоровы",
+      "admin_username": null,
+      "is_active": false
+    }
+  ],
+  "users": [
+    {
+      "username": "alex_i",
+      "email": "alex@example.com",
+      "password": "hashed_password_1",
+      "is_admin": true,
+      "family_name": "Ивановы"
+    },
+    {
+      "username": "elena_i",
+      "email": "elena@example.com",
+      "password": "hashed_password_2",
+      "is_admin": false,
+      "family_name": "Ивановы"
+    },
+    {
+      "username": "pavel_s",
+      "email": "pavel@example.com",
+      "password": "hashed_password_3",
+      "is_admin": false,
+      "family_name": null
+    },
+    {
+      "username": "anna_i",
+      "email": "anna@example.com",
+      "password": "hashed_password_4",
+      "is_admin": false,
+      "family_name": "Ивановы"
+    },
+    {
+      "username": "mike_p",
+      "email": "mike@example.com",
+      "password": "hashed_password_5",
+      "is_admin": true,
+      "family_name": "Петровы"
+    },
+    {
+      "username": "sarah_p",
+      "email": "sarah@example.com",
+      "password": "hashed_password_6",
+      "is_admin": false,
+      "family_name": "Петровы"
+    },
+    {
+      "username": "dmitry_b",
+      "email": "dmitry@example.com",
+      "password": "hashed_password_7",
+      "is_admin": false,
+      "family_name": null
+    },
+    {
+      "username": "olga_p",
+      "email": "olga@example.com",
+      "password": "hashed_password_8",
+      "is_admin": false,
+      "family_name": "Петровы"
+    }
+  ],
+  "transactions": [
+    {
+      "username": "alex_i",
+      "category": "еда",
+      "amount": 5500
+    },
+    {
+      "username": "alex_i",
+      "category": "развлечения",
+      "amount": 399
+    },
+    {
+      "username": "alex_i",
+      "category": "еда",
+      "amount": 2300
+    },
+    {
+      "username": "elena_i",
+      "category": "одежда",
+      "amount": 12000
+    },
+    {
+      "username": "elena_i",
+      "category": "одежда",
+      "amount": 4500
+    },
+    {
+      "username": "elena_i",
+      "category": "развлечения",
+      "amount": 8000
+    },
+    {
+      "username": "pavel_s",
+      "category": "транспорт",
+      "amount": 1500
+    },
+    {
+      "username": "pavel_s",
+      "category": "развлечения",
+      "amount": 3200
+    },
+    {
+      "username": "anna_i",
+      "category": "еда",
+      "amount": 6800
+    },
+    {
+      "username": "anna_i",
+      "category": "еда",
+      "amount": 4700
+    },
+    {
+      "username": "mike_p",
+      "category": "развлечения",
+      "amount": 15000
+    },
+    {
+      "username": "mike_p",
+      "category": "транспорт",
+      "amount": 2500
+    },
+    {
+      "username": "sarah_p",
+      "category": "одежда",
+      "amount": 9000
+    },
+    {
+      "username": "sarah_p",
+      "category": "одежда",
+      "amount": 7500
+    },
+    {
+      "username": "dmitry_b",
+      "category": "транспорт",
+      "amount": 35000
+    },
+    {
+      "username": "dmitry_b",
+      "category": "развлечения",
+      "amount": 999
+    },
+    {
+      "username": "olga_p",
+      "category": "еда",
+      "amount": 4200
+    },
+    {
+      "username": "olga_p",
+      "category": "транспорт",
+      "amount": 1800
+    }
+  ]
+}
